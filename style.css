@@ -1,0 +1,33 @@
+:root {
+    --school-green: #28633f;
+    --school-green-dark: #19452c;
+    --page-bg: #f4f7f5;
+    --text-main: #26332b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--page-bg); color: var(--text-main); }
+.login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: linear-gradient(135deg, #e8f1eb, #f7f9f7); }
+.login-card { width: 100%; max-width: 440px; padding: 34px; background: #fff; border-radius: 16px; box-shadow: 0 12px 35px rgba(20, 55, 34, .12); }
+.school-mark { width: 58px; height: 58px; margin: auto; display: grid; place-items: center; border-radius: 50%; color: white; background: var(--school-green); font-size: 28px; font-weight: 700; }
+.btn-school { color: #fff; background: var(--school-green); border-color: var(--school-green); padding: 11px 16px; font-weight: 600; }
+.btn-school:hover { color: #fff; background: var(--school-green-dark); }
+.app-shell { min-height: 100vh; display: flex; }
+.sidebar { width: 245px; flex: 0 0 245px; padding: 24px 15px; background: var(--school-green-dark); color: #fff; }
+.sidebar-brand { padding: 0 12px 25px; font-size: 20px; font-weight: 700; }
+.sidebar-brand small { display: block; margin-top: 4px; color: #cbded1; font-size: 12px; font-weight: 400; }
+.sidebar a { display: block; margin: 4px 0; padding: 11px 13px; color: #e8f2eb; text-decoration: none; border-radius: 7px; }
+.sidebar a:hover, .sidebar a.active { color: #fff; background: rgba(255,255,255,.14); }
+.main-content { min-width: 0; flex: 1; padding: 28px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 25px; }
+.stat-card, .content-panel { height: 100%; padding: 22px; background: #fff; border: 1px solid #e5ece7; border-radius: 12px; box-shadow: 0 3px 12px rgba(20,55,34,.04); }
+.stat-card span, .summary-item span { display: block; color: #718078; font-size: 13px; }
+.stat-card strong { display: block; margin-top: 9px; color: var(--school-green); font-size: 30px; }
+.summary-item { padding: 15px; background: #f5f8f6; border-radius: 9px; }
+.summary-item strong { display: block; margin-top: 5px; font-size: 24px; }
+@media (max-width: 760px) {
+    .app-shell { display: block; }
+    .sidebar { width: 100%; padding: 14px; }
+    .sidebar a { display: inline-block; margin: 3px; }
+    .main-content { padding: 18px; }
+    .topbar { align-items: flex-start; }
+}

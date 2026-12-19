@@ -1,0 +1,16 @@
+<?php
+require_once __DIR__.'/../includes/auth.php';require_role(['admin']);require_once __DIR__.'/../config/database.php';
+$err='';$ok='';
+if($_SERVER['REQUEST_METHOD']==='POST'){$tid=(int)($_POST['teacher_id']??0);$cid=(int)($_POST['class_id']??0);
+ if(!$tid||!$cid)$err='Select both teacher and class.';
+ else{$c=$pdo->prepare("SELECT COUNT(*) FROM teacher_classes WHERE teacher_id=? AND class_id=?");$c->execute([$tid,$cid]);if($c->fetchColumn())$err='That teacher is already assigned to this class.';else try{$i=$pdo->prepare("INSERT INTO teacher_classes(teacher_id,class_id,stream_id) VALUES(?,?,NULL)");$i->execute([$tid,$cid]);$ok='Teacher assigned successfully.';}catch(PDOException $e){$err='Unable to save assignment.';error_log($e->getMessage());}}}
+$teachers=$pdo->query("SELECT t.teacher_id,t.staff_number,u.full_name FROM teachers t JOIN users u ON u.user_id=t.user_id WHERE u.is_active=1 ORDER BY u.full_name")->fetchAll();
+$classes=$pdo->query("SELECT class_id,class_name FROM classes ORDER BY class_name")->fetchAll();
+$rows=$pdo->query("SELECT u.full_name,t.staff_number,c.class_name FROM teacher_classes a JOIN teachers t ON t.teacher_id=a.teacher_id JOIN users u ON u.user_id=t.user_id JOIN classes c ON c.class_id=a.class_id ORDER BY c.class_name,u.full_name")->fetchAll();
+$page_title='Teacher-Class Assignment';require_once __DIR__.'/../includes/header.php';
+?>
+<div class="app-shell"><aside class="sidebar"><div class="sidebar-brand">KASHWA<small>Attendance System</small></div><a href="dashboard.php">Dashboard</a><a href="manage_students.php">Students</a><a href="manage_teachers.php">Teachers</a><a class="active" href="assign_teacher.php">Teacher assignments</a><a href="../logout.php">Logout</a></aside>
+<main class="main-content"><div class="topbar"><h1 class="h3">Assign Teacher to Class</h1></div><?php if($err):?><div class="alert alert-danger"><?=e($err)?></div><?php endif;?><?php if($ok):?><div class="alert alert-success"><?=e($ok)?></div><?php endif;?>
+<div class="content-panel mb-4"><form method="post" class="row g-3"><div class="col-md-5"><label class="form-label">Teacher</label><select class="form-select" name="teacher_id" required><option value="">Select teacher</option><?php foreach($teachers as $t):?><option value="<?=$t['teacher_id']?>"><?=e($t['full_name'].' - '.$t['staff_number'])?></option><?php endforeach;?></select></div><div class="col-md-5"><label class="form-label">Class</label><select class="form-select" name="class_id" required><option value="">Select class</option><?php foreach($classes as $c):?><option value="<?=$c['class_id']?>"><?=e($c['class_name'])?></option><?php endforeach;?></select></div><div class="col-md-2 d-flex align-items-end"><button class="btn btn-school w-100">Assign</button></div></form></div>
+<div class="content-panel table-responsive"><h2 class="h5">Current assignments</h2><table class="table"><thead><tr><th>Teacher</th><th>Staff number</th><th>Class</th></tr></thead><tbody><?php foreach($rows as $r):?><tr><td><?=e($r['full_name'])?></td><td><?=e($r['staff_number'])?></td><td><?=e($r['class_name'])?></td></tr><?php endforeach;?><?php if(!$rows):?><tr><td colspan="3" class="text-muted text-center">No assignments yet.</td></tr><?php endif;?></tbody></table></div></main></div>
+<?php require_once __DIR__.'/../includes/footer.php';?>
